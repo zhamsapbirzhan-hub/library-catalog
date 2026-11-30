@@ -43,3 +43,51 @@ if only_free:
 
 st.write(f"Books found: {len(df)}")
 st.dataframe(df, hide_index=True)
+# 5. Return a book (writes to the database; the trigger creates a fine if late)
+st.subheader("Return a book")
+
+if "msg" in st.session_state:
+    st.success(st.session_state.pop("msg"))
+
+with conn.cursor() as cur:
+    cur.execute(
+        """
+        SELECT l.loan_id, b.title, l.due_date
+        FROM loans l
+        JOIN books b ON b.book_id = l.book_id
+        WHERE l.return_date IS NULL
+        ORDER BY l.loan_id
+        """
+    )
+    open_loans = cur.fetchall()
+
+if open_loans:
+    choice = st.selectbox(
+        "Open loans",
+        open_loans,
+        format_func=lambda r: f"Loan {r[0]}: {r[1]} (due {r[2]})",
+    )
+    return_on = st.date_input("Return date")
+    if st.button("Return book"):
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE loans SET return_date = %s WHERE loan_id = %s",
+                    (return_on, choice[0]),
+                )
+            conn.commit()
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT amount FROM fines WHERE loan_id = %s", (choice[0],)
+                )
+                fine = cur.fetchone()
+            msg = f"Loan {choice[0]} returned."
+            if fine:
+                msg += f" Late return: fine of {fine[0]} was created by the trigger."
+            st.session_state["msg"] = msg
+            st.rerun()
+        except Exception as e:
+            conn.rollback()
+            st.error(f"Could not return the book: {e}")
+else:
+    st.info("No open loans.")
