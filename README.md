@@ -3,6 +3,8 @@
 Group project for Databases (KBTU).
 Authors: Birzhan Zhamsap, Sabina Muratbek.
 
+**Live demo:** https://kbtu-library-catalog.streamlit.app (hosted on Streamlit Community Cloud with a Neon PostgreSQL database; the first load may take a few seconds while the database wakes up).
+
 A web application (Streamlit + PostgreSQL) for browsing a library catalog
 and tracking which books are on loan.
 
