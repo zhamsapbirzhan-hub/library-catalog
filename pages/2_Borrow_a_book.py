@@ -5,9 +5,7 @@ import psycopg2
 st.set_page_config(page_title="Borrow a book")
 
 
-@st.cache_resource
-def get_connection():
-    return psycopg2.connect(**st.secrets["postgres"])
+from db import get_connection
 
 
 conn = get_connection()

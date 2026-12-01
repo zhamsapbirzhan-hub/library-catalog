@@ -3,9 +3,7 @@ import psycopg2
 import pandas as pd
 
 # 1. Connect to the database (credentials come from secrets.toml)
-@st.cache_resource
-def get_connection():
-    return psycopg2.connect(**st.secrets["postgres"])
+from db import get_connection
 
 conn = get_connection()
 
